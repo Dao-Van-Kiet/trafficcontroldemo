@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Motorways Web</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Canvas toàn màn hình -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Số ngày ở góc trên bên phải -->
+  <div id="hud-day">Ngày <b id="stat-day">1</b></div>
+
+  <!-- Chỉ số tài nguyên tối giản ở góc dưới -->
+  <div id="hud-minimal">
+    <span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#000000" viewBox="0 0 256 256"><path d="M232,160H200V101.34a71.89,71.89,0,0,0,29,21.42,8,8,0,0,0,6-14.83A55.78,55.78,0,0,1,200,56a8,8,0,0,0-16,0A56,56,0,0,1,72,56a8,8,0,0,0-16,0,55.78,55.78,0,0,1-35,51.93,8,8,0,0,0,6,14.83,71.89,71.89,0,0,0,29-21.42V160H24a8,8,0,0,0,0,16H56v24a8,8,0,0,0,16,0V176H184v24a8,8,0,0,0,16,0V176h32a8,8,0,0,0,0-16Zm-88-33.8V160H112V126.2a72,72,0,0,0,32,0Zm-72-25a72.47,72.47,0,0,0,24,19.27V160H72ZM160,160V120.48a72.47,72.47,0,0,0,24-19.27V160Z"></path></svg>
+        <b id="stat-roads">0</b></span>
+    <span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#000000" viewBox="0 0 256 256"><path d="M235.92,199A8,8,0,0,1,225,195.92L155.32,72H136v8a8,8,0,0,1-16,0V72H100.68L31,195.92A8,8,0,0,1,17,188.08L82.32,72H24a8,8,0,0,1,0-16H232a8,8,0,0,1,0,16H173.68L239,188.08A8,8,0,0,1,235.92,199ZM128,112a8,8,0,0,0-8,8v16a8,8,0,0,0,16,0V120A8,8,0,0,0,128,112Zm0,56a8,8,0,0,0-8,8v16a8,8,0,0,0,16,0V176A8,8,0,0,0,128,168Z"></path></svg>
+        <b id="stat-bridges">0</b></span>
+  </div>
+
+  <!-- Menu Tạm dừng (Bấm Esc) - Làm mờ trắng, chữ thuần không khung nền -->
+  <div id="pause-overlay" class="blur-overlay hidden">
+    <div id="pause-main-list" class="menu-text-list">
+      <button id="menu-resume" class="text-item">Tiếp tục</button>
+      <button id="menu-restart" class="text-item">Chơi lại</button>
+      <button id="menu-guide" class="text-item">Hướng dẫn</button>
+      <button id="menu-sound" class="text-item">Tắt âm lượng</button>
+    </div>
+
+    <!-- Nội dung hướng dẫn (hiện khi bấm "Hướng dẫn") -->
+    <div id="pause-guide-view" class="menu-text-list hidden">
+      <div class="menu-heading">Hướng dẫn điều phối</div>
+      <div class="guide-lines">
+        <p>• <b>Chuột trái + Kéo:</b> Vẽ đường nối Nhà với Tòa nhà cùng màu.</p>
+        <p>• <b>Chuột phải:</b> Xóa đường và thu hồi ô đường / cầu.</p>
+        <p>• <b>Cầu qua sông:</b> Chỉ tốn 1 cầu để bắc nhịp qua sông.</p>
+        <p>• <b>Sức chứa:</b> Nhà vuông tối đa 4 yêu cầu, nhà tròn tối đa 7 yêu cầu.</p>
+        <p>• <b>Tiếp tế:</b> Mỗi 20 ngày sẽ nhận gói mở rộng hạ tầng mới.</p>
+        <p>• <b>Quá tải:</b> Đầy yêu cầu suốt 60 giây không có xe xử lý sẽ thua.</p>
+      </div>
+      <button id="menu-guide-back" class="text-item sub-item">← Quay lại</button>
+    </div>
+  </div>
+
+  <!-- Overlay Mở đầu (Chọn màn + gói khởi đầu) & Tiếp tế mỗi 20 ngày -->
+  <div id="choice-overlay" class="blur-overlay">
+    <div class="menu-text-list">
+      <div id="choice-title" class="menu-heading">Mini Motorways</div>
+
+      <div id="start-map-row" class="inline-text-row">
+        <button class="text-item sm active" data-map="0">Màn 1: Sông Chéo</button>
+        <button class="text-item sm" data-map="1">Màn 2: Bán Đảo</button>
+        <button class="text-item sm" data-map="2">Màn 3: Ngã Ba</button>
+      </div>
+
+      <div id="choice-desc" class="menu-sub">Chọn gói hạ tầng để bắt đầu:</div>
+
+      <div class="inline-text-row choices-row">
+        <button id="option-1" class="text-item choice-text"></button>
+        <button id="option-2" class="text-item choice-text"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay Thất bại -->
+  <div id="gameover-overlay" class="blur-overlay hidden">
+    <div class="menu-text-list">
+      <div class="menu-heading danger">Quá tải giao thông</div>
+      <p id="gameover-reason" class="menu-sub"></p>
+      <div class="score-summary">Trụ được <b id="final-days">1</b> ngày · Hoàn thành <b id="final-score">0</b> chuyến</div>
+      <div id="high-scores" class="scores-plain"></div>
+      <button id="btn-play-again" class="text-item">Chơi lại</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
